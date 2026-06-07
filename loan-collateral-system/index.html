@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Syrdariya-1 | Loan and Collateral Management System</title>
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand-section">
+          <div class="brand-logo">S1</div>
+          <div class="brand-info">
+            <h1>Syrdariya-1</h1>
+            <p>Credit Partnership LLP</p>
+          </div>
+        </div>
+        
+        <ul class="nav-links">
+          <li class="nav-item active">
+            <a href="#dashboard">
+              <span class="nav-icon">📊</span> <span data-i18n="nav_dashboard">Dashboard</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#clients">
+              <span class="nav-icon">👥</span> <span data-i18n="nav_clients">Borrowers Registry</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#loans">
+              <span class="nav-icon">📑</span> <span data-i18n="nav_loans">Loan Applications</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#collaterals">
+              <span class="nav-icon">🛡️</span> <span data-i18n="nav_collaterals">Collateral Records</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#logs">
+              <span class="nav-icon">📜</span> <span data-i18n="nav_logs">System Logs</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="theme-toggle" class="theme-toggle-btn">
+          <span id="theme-toggle-icon">🌙</span> <span id="theme-toggle-text" data-i18n="theme_toggle">Toggle Theme</span>
+        </button>
+        <div class="user-profile">
+          <div class="user-avatar">AN</div>
+          <div class="user-details">
+            <h4>A. Nazarov</h4>
+            <p data-i18n="role_officer">Senior Credit Officer</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top Nav Header -->
+      <header class="top-nav">
+        <div class="page-title-section">
+          <h2 id="page-title">Operational Dashboard</h2>
+        </div>
+        
+        <div class="top-actions">
+          <div class="search-bar">
+            <span>🔍</span>
+            <input type="text" id="global-search-input" placeholder="Search by name, IIN/BIN, cadastral or ID...">
+          </div>
+          <select id="lang-select" class="lang-select">
+            <option value="en">English (EN)</option>
+            <option value="ru">Русский (RU)</option>
+            <option value="kk">Қазақша (KK)</option>
+          </select>
+        </div>
+      </header>
+
+      <!-- View Viewport (Controlled by Router) -->
+      <section class="view-viewport">
+        
+        <!-- 1. DASHBOARD VIEW -->
+        <div id="view-dashboard" class="view-section active-view">
+          <div id="dashboard-alerts"></div>
+          
+          <div class="dashboard-grid">
+            <div class="metric-card" style="--card-color: hsl(142, 60%, 45%);">
+              <div class="metric-header">
+                <span data-i18n="stat_disbursed">ACTIVE LOANS PORTFOLIO</span>
+                <span class="metric-icon-box">💵</span>
+              </div>
+              <div class="metric-value" id="stat-disbursed-volume">0 ₸</div>
+              <div class="metric-footer">
+                <span class="trend-up">↑ +4.2%</span>
+                <span id="stat-disbursed-count" class="trend-flat">0 active loans</span>
+              </div>
+            </div>
+            
+            <div class="metric-card" style="--card-color: hsl(38, 90%, 50%);">
+              <div class="metric-header">
+                <span data-i18n="stat_collateral">SECURED COLLATERAL VALUE</span>
+                <span class="metric-icon-box">🛡️</span>
+              </div>
+              <div class="metric-value" id="stat-collateral-volume">0 ₸</div>
+              <div class="metric-footer">
+                <span id="stat-collateral-coverage" class="trend-flat">LTV coverage ratio: 0%</span>
+              </div>
+            </div>
+            
+            <div class="metric-card" style="--card-color: hsl(200, 80%, 45%);">
+              <div class="metric-header">
+                <span data-i18n="stat_pending">PENDING LOAN PIPELINE</span>
+                <span class="metric-icon-box">⏳</span>
+              </div>
+              <div class="metric-value" id="stat-pending-volume">0 ₸</div>
+              <div class="metric-footer">
+                <span id="stat-pending-count" class="trend-flat">0 requests pending</span>
+              </div>
+            </div>
+            
+            <div class="metric-card" style="--card-color: hsl(260, 60%, 55%);">
+              <div class="metric-header">
+                <span data-i18n="stat_borrowers">BORROWERS COUNT</span>
+                <span class="metric-icon-box">👥</span>
+              </div>
+              <div class="metric-value" id="stat-borrowers-count">0</div>
+              <div class="metric-footer">
+                <span class="trend-up">↑ +2 this month</span>
+                <span class="trend-flat" data-i18n="verified_entities">verified entities</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="analytics-row">
+            <div class="chart-card">
+              <div class="card-title-bar">
+                <h3 data-i18n="chart_collateral_title">Secured Collateral by Type (Discounted Pledge value)</h3>
+              </div>
+              <div id="dashboard-collateral-chart">
+                <!-- Injected via components.js -->
+              </div>
+            </div>
+            
+            <div class="chart-card">
+              <div class="card-title-bar">
+                <h3 data-i18n="chart_status_title">Loan Status Breakdown</h3>
+              </div>
+              <div id="dashboard-status-chart" style="display:flex; flex-grow:1;">
+                <!-- Injected via components.js -->
+              </div>
+            </div>
+          </div>
+
+          <div class="table-panel">
+            <div class="table-filter-bar">
+              <h3 data-i18n="recent_ops">Recent System Operations</h3>
+              <a href="#logs" class="btn btn-secondary" style="padding: 6px 12px; font-size:12px;" data-i18n="view_all_logs">View All Logs</a>
+            </div>
+            <div style="padding: 16px;" id="dashboard-recent-logs">
+              <!-- Injected via app.js -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. CLIENTS LIST VIEW -->
+        <div id="view-clients" class="view-section">
+          <div class="section-header">
+            <h2 data-i18n="nav_clients">Borrower Registry</h2>
+            <div class="header-actions">
+              <button class="btn btn-primary" id="btn-add-client">➕ <span data-i18n="register_borrower">Register Borrower</span></button>
+            </div>
+          </div>
+
+          <div class="table-panel">
+            <div class="table-filter-bar">
+              <div class="filters-group">
+                <label for="filter-client-type" style="font-size:13px; font-weight:600;" data-i18n="client_type_label">Entity Type:</label>
+                <select id="filter-client-type" class="filter-select">
+                  <option value="all" data-i18n="all_types">All Types</option>
+                  <option value="individual" data-i18n="individual_type">Individuals / Sole Proprietors</option>
+                  <option value="legal_entity" data-i18n="legal_entity_type">Legal Entities (LLPs, Co-ops)</option>
+                </select>
+              </div>
+            </div>
+            
+            <div class="data-table-container">
+              <table class="data-table" id="clients-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="th_name">Title / Name</th>
+                    <th data-i18n="th_iinbin">IIN / BIN</th>
+                    <th data-i18n="th_type">Type</th>
+                    <th data-i18n="th_phone">Contact Phone</th>
+                    <th data-i18n="th_email">Email Address</th>
+                    <th data-i18n="th_risk">Risk Class</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Injected via app.js -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. CLIENT DETAIL DOSSIER VIEW -->
+        <div id="view-client" class="view-section">
+          <!-- Injected via app.js & components.js -->
+        </div>
+
+        <!-- 4. LOANS LIST VIEW -->
+        <div id="view-loans" class="view-section">
+          <div class="section-header">
+            <h2 data-i18n="nav_loans">Loan Applications</h2>
+            <div class="header-actions">
+              <button class="btn btn-primary" id="btn-add-loan">➕ <span data-i18n="new_application">New Application</span></button>
+            </div>
+          </div>
+
+          <div class="table-panel">
+            <div class="table-filter-bar">
+              <div class="filters-group">
+                <label for="filter-loan-status" style="font-size:13px; font-weight:600;" data-i18n="loan_status_label">Application Status:</label>
+                <select id="filter-loan-status" class="filter-select">
+                  <option value="all" data-i18n="all_statuses">All Statuses</option>
+                  <option value="new" data-i18n="status_filter_new">Drafts / New</option>
+                  <option value="under_review" data-i18n="status_filter_review">Under Review</option>
+                  <option value="approved" data-i18n="status_filter_approved">Approved</option>
+                  <option value="disbursed" data-i18n="status_filter_disbursed">Disbursed (Active)</option>
+                  <option value="rejected" data-i18n="status_filter_rejected">Rejected</option>
+                  <option value="closed" data-i18n="status_filter_closed">Closed / Settled</option>
+                </select>
+              </div>
+            </div>
+            
+            <div class="data-table-container">
+              <table class="data-table" id="loans-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="th_loan_id">Application ID</th>
+                    <th data-i18n="th_borrower">Borrower</th>
+                    <th data-i18n="th_amount">Requested Sum</th>
+                    <th data-i18n="th_rate">Interest Rate</th>
+                    <th data-i18n="th_term">Term</th>
+                    <th data-i18n="th_status">Status</th>
+                    <th data-i18n="th_date">Submission Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Injected via app.js -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. LOAN DETAIL VIEW -->
+        <div id="view-loan" class="view-section">
+          <!-- Injected via app.js & components.js -->
+        </div>
+
+        <!-- 6. COLLATERALS LIST VIEW -->
+        <div id="view-collaterals" class="view-section">
+          <div class="section-header">
+            <h2 data-i18n="nav_collaterals">Collateralized Property Records</h2>
+            <div class="header-actions">
+              <button class="btn btn-primary" id="btn-add-collateral">➕ <span data-i18n="pledge_security">Pledge Security</span></button>
+            </div>
+          </div>
+
+          <div class="table-panel">
+            <div class="table-filter-bar">
+              <div class="filters-group">
+                <label for="filter-collateral-type" style="font-size:13px; font-weight:600;" data-i18n="collateral_type_label">Collateral Category:</label>
+                <select id="filter-collateral-type" class="filter-select">
+                  <option value="all" data-i18n="all_categories">All Categories</option>
+                  <option value="real_estate" data-i18n="cat_real_estate">Real Estate</option>
+                  <option value="land_plot" data-i18n="cat_land_plot">Land Plots</option>
+                  <option value="vehicle" data-i18n="cat_vehicle">Vehicles</option>
+                  <option value="machinery" data-i18n="cat_machinery">Agricultural Machinery</option>
+                  <option value="livestock" data-i18n="cat_livestock">Livestock / Biological Assets</option>
+                  <option value="other" data-i18n="cat_other">Other Assets</option>
+                </select>
+              </div>
+            </div>
+            
+            <div class="data-table-container">
+              <table class="data-table" id="collaterals-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="th_pledge_id">Pledge ID</th>
+                    <th data-i18n="th_borrower">Owner Client</th>
+                    <th data-i18n="th_category">Category</th>
+                    <th data-i18n="th_desc">Asset Description</th>
+                    <th data-i18n="th_reg_no">Registration No.</th>
+                    <th data-i18n="th_market_val">Market Value</th>
+                    <th data-i18n="th_pledge_val">Pledge Discount Value</th>
+                    <th data-i18n="th_linked_loan">Linked Loan</th>
+                    <th data-i18n="th_pledge_status">Pledge Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Injected via app.js -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7. SYSTEM AUDIT LOGS VIEW -->
+        <div id="view-logs" class="view-section">
+          <div class="section-header">
+            <h2 data-i18n="nav_logs">System Audit Logs</h2>
+          </div>
+          <div class="table-panel" style="padding: 24px;">
+            <div class="log-list" id="logs-list-container">
+              <!-- Injected via app.js -->
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- A. Client Modal (Create / Edit) -->
+  <div class="modal-overlay" id="modal-client">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-client-title" data-i18n="modal_client_title_add">Register New Borrower</h3>
+        <button class="modal-close-btn">✖</button>
+      </div>
+      <form id="form-client">
+        <input type="hidden" id="client-id">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="client-name" data-i18n="lbl_client_name">Full Name / Legal Entity Name *</label>
+            <input type="text" id="client-name" class="form-control" placeholder="e.g. LLP 'Agro-Partner'" required>
+          </div>
+          
+          <div class="form-group-row">
+            <div class="form-group">
+              <label for="client-iinbin" data-i18n="lbl_client_iin">IIN / BIN (Kazakhstan National ID) *</label>
+              <input type="text" id="client-iinbin" class="form-control" maxlength="12" placeholder="12-digit code" required>
+              <div class="invalid-feedback" id="client-iinbin-feedback"></div>
+            </div>
+            
+            <div class="form-group">
+              <label for="client-type" data-i18n="lbl_client_class">Borrower Class *</label>
+              <select id="client-type" class="form-control" required>
+                <option value="individual" data-i18n="individual">Sole Proprietor / Individual</option>
+                <option value="legal_entity" data-i18n="legal_entity">Legal Entity (LLP / Co-op)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group-row">
+            <div class="form-group">
+              <label for="client-phone" data-i18n="lbl_client_phone">Contact Phone Number *</label>
+              <input type="text" id="client-phone" class="form-control" placeholder="+7 (701) 123-4567" required>
+            </div>
+            <div class="form-group">
+              <label for="client-email" data-i18n="lbl_client_email">Email Address</label>
+              <input type="email" id="client-email" class="form-control" placeholder="client@example.kz">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="client-address" data-i18n="lbl_client_address">Registered Legal Address *</label>
+            <textarea id="client-address" class="form-control" rows="2" placeholder="City, Region, District, Street details" required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="client-rating" data-i18n="lbl_client_rating">Credit Risk Rating Assessment</label>
+            <select id="client-rating" class="form-control">
+              <option value="A">Class A (Low Risk - High Credibility)</option>
+              <option value="B">Class B (Moderate Risk - Standard)</option>
+              <option value="C">Class C (High Risk - Needs strict collateral)</option>
+              <option value="D">Class D (Default Risk - Rejected by standard criteria)</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary close-modal-btn" data-i18n="btn_cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-borrower-text" data-i18n="btn_save_borrower">Save Borrower File</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- B. Loan Modal (Create Only) -->
+  <div class="modal-overlay" id="modal-loan">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 data-i18n="modal_loan_title">New Loan Application File</h3>
+        <button class="modal-close-btn">✖</button>
+      </div>
+      <form id="form-loan">
+        <div class="modal-body">
+          
+          <div class="form-group">
+            <label for="loan-client-id" data-i18n="lbl_select_borrower">Select Borrower Client *</label>
+            <select id="loan-client-id" class="form-control" required>
+              <!-- Populate dynamically -->
+            </select>
+          </div>
+
+          <div class="form-group-row">
+            <div class="form-group">
+              <label for="loan-amount" data-i18n="lbl_loan_amount">Credit Principal Amount (KZT) *</label>
+              <input type="number" id="loan-amount" class="form-control" min="500000" step="50000" placeholder="e.g. 15000000" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="loan-rate" data-i18n="lbl_loan_rate">Annual Interest Rate (%) *</label>
+              <input type="number" id="loan-rate" class="form-control" min="1" max="40" step="0.1" placeholder="e.g. 6.5" required>
+            </div>
+          </div>
+
+          <div class="form-group-row">
+            <div class="form-group">
+              <label for="loan-term" data-i18n="lbl_loan_term">Repayment Duration (Months) *</label>
+              <input type="number" id="loan-term" class="form-control" min="3" max="120" placeholder="e.g. 24" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="loan-repayment" data-i18n="lbl_repayment_method">Repayment Method *</label>
+              <select id="loan-repayment" class="form-control" required>
+                <option value="annuity" data-i18n="opt_annuity">Annuity (Equal monthly installments)</option>
+                <option value="equal_principal" data-i18n="opt_equal_principal">Equal Principal (Decreasing payments)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="loan-purpose" data-i18n="lbl_loan_purpose">Intended Loan Purpose *</label>
+            <textarea id="loan-purpose" class="form-control" rows="2" placeholder="e.g. Purchase of seed grain, modernization of harvester" required></textarea>
+          </div>
+
+          <!-- Auto preview calculation outputs -->
+          <div id="loan-calc-preview" style="display:none;"></div>
+
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary close-modal-btn" data-i18n="btn_cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" data-i18n="btn_file_app">File Application</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- C. Collateral Modal (Create Only) -->
+  <div class="modal-overlay" id="modal-collateral">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 data-i18n="modal_col_title">Register Pledged Property</h3>
+        <button class="modal-close-btn">✖</button>
+      </div>
+      <form id="form-collateral">
+        <div class="modal-body">
+          
+          <div class="form-group">
+            <label for="col-client-id" data-i18n="lbl_select_owner">Select Owner Client *</label>
+            <select id="col-client-id" class="form-control" required>
+              <!-- Populate dynamically -->
+            </select>
+          </div>
+
+          <div class="form-group-row">
+            <div class="form-group">
+              <label for="col-type" data-i18n="lbl_col_type">Collateral Asset Category *</label>
+              <select id="col-type" class="form-control" required>
+                <option value="real_estate" data-i18n="real_estate">Real Estate (Buildings, Premises)</option>
+                <option value="land_plot" data-i18n="land_plot">Land Plots / Agricultural land</option>
+                <option value="vehicle" data-i18n="vehicle">Vehicles (Trucks, Transport)</option>
+                <option value="machinery" data-i18n="machinery">Agricultural Machinery / Equipment</option>
+                <option value="livestock" data-i18n="livestock">Livestock / Agricultural stocks</option>
+                <option value="other" data-i18n="other">Other Liquid Assets</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="col-date" data-i18n="lbl_col_date">Evaluation Valuation Date *</label>
+              <input type="date" id="col-date" class="form-control" required>
+            </div>
+          </div>
+
+          <div class="form-group-row">
+            <div class="form-group">
+              <label for="col-market-value" data-i18n="lbl_col_market">Market Evaluated Value (KZT) *</label>
+              <input type="number" id="col-market-value" class="form-control" min="100000" placeholder="e.g. 10000000" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="col-pledge-value" data-i18n="lbl_col_pledge">Discounted Pledge Value (KZT)</label>
+              <input type="number" id="col-pledge-value" class="form-control" placeholder="Auto calculated" readonly>
+              <span id="col-ltv-label" style="font-size:10px; color:var(--color-primary-light); font-weight:600; display:block; margin-top:2px;"></span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="col-cadastral" data-i18n="lbl_col_cadastral">Cadastral / VIN / Serial registration code *</label>
+            <input type="text" id="col-cadastral" class="form-control" placeholder="e.g. 19-305-012-045 or MTZ82X1002345" required>
+          </div>
+
+          <div class="form-group">
+            <label for="col-desc" data-i18n="lbl_col_desc">Detailed Property Specifications *</label>
+            <textarea id="col-desc" class="form-control" rows="2" placeholder="e.g. Belarus MTZ-82.1, engine D-243, blue color, 2024. Or land plot details." required></textarea>
+          </div>
+
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary close-modal-btn" data-i18n="btn_cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" data-i18n="btn_register_pledge">Register Pledge</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- D. Bind Collateral to Loan Modal -->
+  <div class="modal-overlay" id="modal-bind">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 data-i18n="modal_bind_title">Link Security Pledge to Loan</h3>
+        <button class="modal-close-btn">✖</button>
+      </div>
+      <form id="form-bind">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="bind-collateral-select" data-i18n="lbl_choose_col">Choose Client's Available Collateral *</label>
+            <select id="bind-collateral-select" class="form-control" required>
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary close-modal-btn" data-i18n="btn_cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" data-i18n="btn_link_pledge">Link Pledge</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Core Script Imports (using module router pattern) -->
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
